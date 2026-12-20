@@ -100,6 +100,9 @@ An empty manifest means the plugin has never been opened in this file.
   400 pt to the right of all source frames, aligned to their top. `cols` — per
   row (4), `gap` — spacing (100).
 - `fit` — `false` turns off height fitting for this item (see below).
+- `swappable` — `true` keeps the screen as its own layer instead of baking the
+  design into the mockup picture (see below). Default `false`; on `replace` it
+  stays as it was in the old mockup.
 
 ### Highlights
 
@@ -152,6 +155,26 @@ must work:
 If several layers fit, show the options briefly and ask. Highlight a whole
 visible block (a card, a button, a row), not a text label inside it.
 
+### Swappable screen
+
+A mockup normally has the interface baked into its picture. With
+`"swappable": true` the plugin leaves the screen as a separate layer named
+`Screen`, with the interface as its image fill. In the front view it is one
+vector; in the side views it is a group with a 3D-transformed layer inside. The
+user can replace the picture by hand in Figma (Upload, or paste an image over
+the selected layer) and the new interface lands at the same angle.
+
+This is meant for manual edits, so **use it only when the user asks for it**
+("swappable screen", "screen as a separate layer", "so I can swap the interface
+myself") and never offer it on your own. Do not edit the `Screen` layer through
+`use_figma`: to change the interface, redraw the mockup with `replace` and a new
+`source`. A mockup that is swappable stays swappable on `replace` unless the item
+says `"swappable": false`. In this mode the glare is not drawn.
+
+If the Figma file has no 3D transforms, or the angle cannot be built as a layer,
+the mockup is inserted flat (baked) and the result carries a `warning`; pass it on
+to the user in one sentence.
+
 ### Height fitting
 
 Designs are not always drawn to the device screen: Android screens are often
@@ -185,9 +208,12 @@ user.
 
 ```json
 {"v":1, "source":"10:62", "template":"iphone-right", "color":"<colour>",
- "fitted":false, "glass":false, "cover":false, "coverSolo":true,
+ "fitted":false, "glass":false, "cover":false, "coverSolo":true, "vector":false,
  "highlights":[{"x":16, "y":100, "w":370, "h":80, "r":24}]}
 ```
+
+`vector` is `true` when the screen is a swappable layer (the `swappable` item
+field); mockups made by older versions have no `vector`, which means `false`.
 
 `dy` appears in a highlight only when the offset was set by hand; on `replace`
 such highlights keep it, the rest get the automatic offset again.
